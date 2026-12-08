@@ -1,0 +1,217 @@
+{%- liquid
+  assign asset_name = section.settings.asset_filename | strip
+  assign hero_src = null
+  if section.settings.image == blank and asset_name != blank
+    assign hero_src = asset_name | asset_url
+  endif
+  assign hero_alt = section.settings.image_alt | strip
+-%}
+
+<style>
+  #section-{{ section.id }} .editorial-hero {
+    position: relative;
+    display: block;
+    width: 100%;
+    overflow: hidden;
+    background: rgb(var(--color-background));
+  }
+  #section-{{ section.id }} .editorial-hero__media {
+    position: relative;
+    width: 100%;
+    height: {{ section.settings.height_mobile }}px;
+    background: rgba(var(--color-foreground), 0.08);
+  }
+  #section-{{ section.id }} .editorial-hero__media img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: {{ section.settings.focal_point }};
+  }
+  #section-{{ section.id }} .editorial-hero__overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 0, 0, {{ section.settings.overlay_opacity | divided_by: 100.0 }});
+    pointer-events: none;
+  }
+  #section-{{ section.id }} .editorial-hero__content {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 1.6rem;
+    justify-content: flex-end;
+    align-items: {% if section.settings.content_align == 'left' %}flex-start{% elsif section.settings.content_align == 'center' %}center{% else %}flex-end{% endif %};
+    text-align: {{ section.settings.content_align }};
+    padding: 1.6rem;
+    box-sizing: border-box;
+    color: #fff;
+  }
+  #section-{{ section.id }} .editorial-hero__heading {
+    margin: 0;
+    max-width: 60rem;
+    color: #fff;
+  }
+  #section-{{ section.id }} .editorial-hero__text {
+    margin: 0;
+    max-width: 50rem;
+  }
+  @media screen and (min-width: 750px) {
+    #section-{{ section.id }} .editorial-hero__media {
+      height: {{ section.settings.height_desktop }}px;
+    }
+    #section-{{ section.id }} .editorial-hero__content {
+      {% if section.settings.content_valign == 'center' %}justify-content: center;{% elsif section.settings.content_valign == 'top' %}justify-content: flex-start;{% endif %}
+      padding: 1.6rem 2.4rem;
+    }
+  }
+</style>
+
+<section id="section-{{ section.id }}" class="editorial-hero">
+  <div class="editorial-hero__media">
+    {%- if section.settings.image != blank -%}
+      {{
+        section.settings.image
+        | image_url: width: 2880
+        | image_tag:
+          widths: '750, 1100, 1500, 1920, 2880',
+          sizes: '100vw',
+          alt: hero_alt,
+          loading: 'eager',
+          fetchpriority: 'high'
+      }}
+    {%- elsif hero_src != blank -%}
+      <img
+        src="{{ hero_src }}"
+        alt="{{ hero_alt | escape }}"
+        loading="eager"
+        fetchpriority="high"
+        decoding="async"
+      >
+    {%- endif -%}
+    {%- if section.settings.overlay_opacity > 0 -%}
+      <div class="editorial-hero__overlay"></div>
+    {%- endif -%}
+  </div>
+
+  {%- if section.settings.heading != blank or section.settings.text != blank or section.settings.cta_label != blank -%}
+    <div class="editorial-hero__content">
+      {%- if section.settings.heading != blank -%}
+        <h2 class="editorial-hero__heading {{ section.settings.heading_size }}">{{ section.settings.heading | escape }}</h2>
+      {%- endif -%}
+      {%- if section.settings.text != blank -%}
+        <p class="editorial-hero__text">{{ section.settings.text | escape }}</p>
+      {%- endif -%}
+      {%- if section.settings.cta_label != blank and section.settings.cta_link != blank -%}
+        <a href="{{ section.settings.cta_link }}" class="button">{{ section.settings.cta_label | escape }}</a>
+      {%- endif -%}
+    </div>
+  {%- endif -%}
+</section>
+
+{% schema %}
+{
+  "name": "Editorial hero",
+  "tag": "div",
+  "class": "section",
+  "settings": [
+    { "type": "header", "content": "Image" },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Image",
+      "info": "Overrides the theme asset filename below when set."
+    },
+    {
+      "type": "text",
+      "id": "asset_filename",
+      "label": "Theme asset filename",
+      "info": "Optional. File name from the theme assets folder, used when no image is selected."
+    },
+    {
+      "type": "text",
+      "id": "image_alt",
+      "label": "Image alt text",
+      "info": "Leave blank if the image is purely decorative."
+    },
+    {
+      "type": "text",
+      "id": "focal_point",
+      "label": "Image focal point",
+      "default": "center",
+      "info": "CSS object-position value, e.g. center, top, 30% 50%."
+    },
+    {
+      "type": "range",
+      "id": "overlay_opacity",
+      "min": 0,
+      "max": 80,
+      "step": 5,
+      "unit": "%",
+      "label": "Overlay opacity",
+      "default": 0
+    },
+    { "type": "header", "content": "Content" },
+    { "type": "text", "id": "heading", "label": "Heading" },
+    {
+      "type": "select",
+      "id": "heading_size",
+      "label": "Heading size",
+      "options": [
+        { "value": "h1", "label": "Medium" },
+        { "value": "h0", "label": "Large" }
+      ],
+      "default": "h1"
+    },
+    { "type": "textarea", "id": "text", "label": "Text" },
+    { "type": "text", "id": "cta_label", "label": "Button label", "default": "Shop now" },
+    { "type": "url", "id": "cta_link", "label": "Button link" },
+    {
+      "type": "select",
+      "id": "content_align",
+      "label": "Content alignment",
+      "options": [
+        { "value": "left", "label": "Left" },
+        { "value": "center", "label": "Center" },
+        { "value": "right", "label": "Right" }
+      ],
+      "default": "right"
+    },
+    {
+      "type": "select",
+      "id": "content_valign",
+      "label": "Desktop content vertical position",
+      "options": [
+        { "value": "top", "label": "Top" },
+        { "value": "center", "label": "Middle" },
+        { "value": "bottom", "label": "Bottom" }
+      ],
+      "default": "center"
+    },
+    { "type": "header", "content": "Layout" },
+    {
+      "type": "range",
+      "id": "height_desktop",
+      "min": 300,
+      "max": 900,
+      "step": 20,
+      "unit": "px",
+      "label": "Desktop height",
+      "default": 640
+    },
+    {
+      "type": "range",
+      "id": "height_mobile",
+      "min": 240,
+      "max": 700,
+      "step": 20,
+      "unit": "px",
+      "label": "Mobile height",
+      "default": 420
+    }
+  ],
+  "presets": [
+    { "name": "Editorial hero" }
+  ]
+}
+{% endschema %}
