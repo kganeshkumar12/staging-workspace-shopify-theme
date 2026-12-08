@@ -9,6 +9,25 @@
  */
 {
   "sections": {
+    "editorial_hero": {
+      "type": "editorial-hero",
+      "settings": {
+        "image_filename": "understory-staging-editorial-hero.png",
+        "image_width": 1536,
+        "image_height": 864,
+        "image_alt": "A man browsing vinyl records at an outdoor night market under string lights, beside a vintage car.",
+        "overlay_opacity": 0,
+        "heading": "",
+        "text": "",
+        "button_label": "Shop now",
+        "button_link": "shopify://collections/all",
+        "content_alignment": "right",
+        "button_background": "#1f4a2c",
+        "button_text_color": "#ffffff",
+        "height_mobile": 400,
+        "height_desktop": 640
+      }
+    },
     "image_banner": {
       "type": "image-banner",
       "blocks": {
@@ -70,6 +89,7 @@
     }
   },
   "order": [
+    "editorial_hero",
     "image_banner",
     "featured_collection"
   ]
