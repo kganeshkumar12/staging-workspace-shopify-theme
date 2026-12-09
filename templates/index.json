@@ -75,10 +75,34 @@
         "padding_top": 44,
         "padding_bottom": 36
       }
+    },
+    "tours": {
+      "type": "tours",
+      "blocks": {
+        "tour_1": { "type": "tour_date", "settings": { "date": "2027-03-06", "city": "Mumbai", "venue": "NSCI Dome", "ticket_url": "shopify://pages/tours", "ticket_label": "Tickets", "sold_out": false, "sold_out_label": "Sold out" } },
+        "tour_2": { "type": "tour_date", "settings": { "date": "2027-03-08", "city": "Delhi", "venue": "Jawaharlal Nehru Stadium", "ticket_url": "", "ticket_label": "Tickets", "sold_out": true, "sold_out_label": "Sold out" } },
+        "tour_3": { "type": "tour_date", "settings": { "date": "2027-03-11", "city": "Bengaluru", "venue": "Palace Grounds", "ticket_url": "shopify://pages/tours", "ticket_label": "Tickets", "sold_out": false, "sold_out_label": "Sold out" } },
+        "tour_4": { "type": "tour_date", "settings": { "date": "2027-03-14", "city": "Singapore", "venue": "Indoor Stadium", "ticket_url": "shopify://pages/tours", "ticket_label": "Tickets", "sold_out": false, "sold_out_label": "Sold out" } },
+        "tour_5": { "type": "tour_date", "settings": { "date": "2027-03-17", "city": "Dubai", "venue": "Arena", "ticket_url": "", "ticket_label": "Tickets", "sold_out": true, "sold_out_label": "Sold out" } }
+      },
+      "block_order": ["tour_1", "tour_2", "tour_3", "tour_4", "tour_5"],
+      "settings": {
+        "heading": "On tour",
+        "heading_size": "h2",
+        "max_dates": 5,
+        "show_view_all": true,
+        "view_all_label": "View all",
+        "view_all_url": "shopify://pages/tours",
+        "empty_text": "No upcoming tour dates.",
+        "color_scheme": "scheme-1",
+        "padding_top": 36,
+        "padding_bottom": 36
+      }
     }
   },
   "order": [
     "image_banner",
-    "featured_collection"
+    "featured_collection",
+    "tours"
   ]
 }
