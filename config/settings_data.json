@@ -16,12 +16,12 @@
       "color_schemes": {
         "scheme-1": {
           "settings": {
-            "background": "#FFFFFF",
+            "background": "#e0e5da",
             "background_gradient": "",
             "text": "#121212",
             "button": "#121212",
             "button_label": "#FFFFFF",
-            "secondary_button_label": "#121212",
+            "secondary_button_label": "#807245",
             "shadow": "#121212"
           }
         },
