@@ -75,10 +75,36 @@
         "padding_top": 44,
         "padding_bottom": 36
       }
+    },
+    "tours": {
+      "type": "tours",
+      "blocks": {
+        "tour_1": { "type": "tour", "settings": { "date": "2027-03-06", "venue": "NSCI Dome", "city": "Mumbai", "link_url": "https://example.com/tickets/mumbai", "label": "Tickets", "sold_out": false, "sold_out_label": "Sold out" } },
+        "tour_2": { "type": "tour", "settings": { "date": "2027-03-08", "venue": "Jawaharlal Nehru Stadium", "city": "Delhi", "link_url": "", "label": "Tickets", "sold_out": true, "sold_out_label": "Sold out" } },
+        "tour_3": { "type": "tour", "settings": { "date": "2027-03-11", "venue": "Palace Grounds", "city": "Bengaluru", "link_url": "https://example.com/tickets/bengaluru", "label": "Tickets", "sold_out": false, "sold_out_label": "Sold out" } },
+        "tour_4": { "type": "tour", "settings": { "date": "2027-03-14", "venue": "Indoor Stadium", "city": "Singapore", "link_url": "https://example.com/tickets/singapore", "label": "Tickets", "sold_out": false, "sold_out_label": "Sold out" } },
+        "tour_5": { "type": "tour", "settings": { "date": "2027-03-17", "venue": "Arena", "city": "Dubai", "link_url": "", "label": "Tickets", "sold_out": true, "sold_out_label": "Sold out" } },
+        "tour_6": { "type": "tour", "settings": { "date": "2027-03-21", "venue": "Wembley Arena", "city": "London", "link_url": "https://example.com/tickets/london", "label": "Tickets", "sold_out": false, "sold_out_label": "Sold out" } }
+      },
+      "block_order": ["tour_1", "tour_2", "tour_3", "tour_4", "tour_5", "tour_6"],
+      "settings": {
+        "heading": "On tour [get tickets]",
+        "heading_size": "h2",
+        "max_items": 5,
+        "show_view_all": true,
+        "view_all_label": "View all",
+        "view_all_url": "",
+        "empty_message": "No upcoming tour dates. Check back soon.",
+        "hide_when_empty": false,
+        "color_scheme": "scheme-1",
+        "padding_top": 36,
+        "padding_bottom": 36
+      }
     }
   },
   "order": [
     "image_banner",
-    "featured_collection"
+    "featured_collection",
+    "tours"
   ]
 }
