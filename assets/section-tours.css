@@ -1,0 +1,121 @@
+.tours {
+  padding-top: calc(var(--tours-padding-top) * 0.75);
+  padding-bottom: calc(var(--tours-padding-bottom) * 0.75);
+}
+
+@media screen and (min-width: 750px) {
+  .tours {
+    padding-top: var(--tours-padding-top);
+    padding-bottom: var(--tours-padding-bottom);
+  }
+}
+
+.tours__header {
+  margin-bottom: 2rem;
+}
+
+.tours__heading {
+  margin: 0;
+}
+
+.tours__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.tours__item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    'date action'
+    'place place';
+  gap: 0.8rem 1.6rem;
+  align-items: center;
+  padding: 1.6rem 0;
+  border-bottom: 0.1rem solid rgba(var(--color-foreground), 0.2);
+}
+
+.tours__date {
+  grid-area: date;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.tours__day {
+  font-size: 1.2rem;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: rgba(var(--color-foreground), 0.75);
+}
+
+.tours__day-month {
+  font-size: 1.4rem;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.tours__place {
+  grid-area: place;
+  min-width: 0;
+}
+
+.tours__city {
+  margin: 0;
+  font-size: 2rem;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.tours__venue {
+  margin: 0.2rem 0 0;
+  font-size: 1.4rem;
+  color: rgba(var(--color-foreground), 0.75);
+  overflow-wrap: anywhere;
+}
+
+.tours__action {
+  grid-area: action;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 4.4rem;
+  min-width: 4.4rem;
+  padding: 0 1.6rem;
+  box-sizing: border-box;
+  border: 0.1rem solid rgb(var(--color-foreground));
+  color: rgb(var(--color-foreground));
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  text-decoration: none;
+  text-align: center;
+}
+
+a.tours__action:hover {
+  background: rgb(var(--color-foreground));
+  color: rgb(var(--color-background));
+}
+
+a.tours__action:focus-visible {
+  outline: 0.2rem solid rgb(var(--color-foreground));
+  outline-offset: 0.3rem;
+}
+
+.tours__action--sold-out {
+  border-color: transparent;
+  background: rgba(var(--color-foreground), 0.12);
+  color: rgba(var(--color-foreground), 0.75);
+}
+
+.tours__empty {
+  margin: 0;
+}
+
+@media screen and (min-width: 750px) {
+  .tours__item {
+    grid-template-columns: 12rem minmax(0, 1fr) auto;
+    grid-template-areas: 'date place action';
+    gap: 2.4rem;
+  }
+}
