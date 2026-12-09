@@ -1,0 +1,245 @@
+{{ 'component-card.css' | asset_url | stylesheet_tag }}
+{{ 'component-price.css' | asset_url | stylesheet_tag }}
+{{ 'section-featured-product-carousel.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'featured-product-carousel.js' | asset_url }}" defer="defer"></script>
+
+{%- style -%}
+  .section-{{ section.id }}-padding {
+    padding-top: {{ section.settings.padding_top | times: 0.75 | round: 0 }}px;
+    padding-bottom: {{ section.settings.padding_bottom | times: 0.75 | round: 0 }}px;
+  }
+  @media screen and (min-width: 750px) {
+    .section-{{ section.id }}-padding {
+      padding-top: {{ section.settings.padding_top }}px;
+      padding-bottom: {{ section.settings.padding_bottom }}px;
+    }
+  }
+{%- endstyle -%}
+
+{%- liquid
+  assign limit = section.settings.max_products
+  assign skip_styles = false
+  assign card_ratio = section.settings.image_ratio
+-%}
+
+<div class="color-{{ section.settings.color_scheme }} isolate gradient">
+  <div class="fpc page-width section-{{ section.id }}-padding">
+    {%- if section.settings.heading != blank -%}
+      <div class="fpc__header">
+        <h2 class="fpc__title {{ section.settings.heading_size }}">{{ section.settings.heading }}</h2>
+      </div>
+    {%- endif -%}
+
+    <featured-product-carousel>
+      <div class="fpc__viewport">
+        <ul
+          class="fpc__track contains-card contains-card--product"
+          data-track
+          id="FPC-{{ section.id }}"
+          role="list"
+          tabindex="0"
+          aria-label="{{ section.settings.heading | default: 'Products' | strip_html | escape }}"
+        >
+          {%- if section.settings.source == 'collection' -%}
+            {%- for product in section.settings.collection.products limit: limit -%}
+              <li class="fpc__item">
+                {% render 'card-product',
+                  card_product: product,
+                  media_aspect_ratio: card_ratio,
+                  show_vendor: section.settings.show_vendor,
+                  lazy_load: forloop.index > 4,
+                  skip_styles: skip_styles,
+                  section_id: section.id,
+                  link_new_tab: true,
+                  product_view_context: 'collection'
+                %}
+              </li>
+              {%- assign skip_styles = true -%}
+            {%- endfor -%}
+          {%- else -%}
+            {%- for product in section.settings.products limit: limit -%}
+              <li class="fpc__item">
+                {% render 'card-product',
+                  card_product: product,
+                  media_aspect_ratio: card_ratio,
+                  show_vendor: section.settings.show_vendor,
+                  lazy_load: forloop.index > 4,
+                  skip_styles: skip_styles,
+                  section_id: section.id,
+                  link_new_tab: true,
+                  product_view_context: 'collection'
+                %}
+              </li>
+              {%- assign skip_styles = true -%}
+            {%- endfor -%}
+          {%- endif -%}
+        </ul>
+      </div>
+
+      {%- if section.settings.show_arrows -%}
+        <div class="fpc__controls">
+          <button
+            type="button"
+            class="fpc__arrow fpc__arrow--prev"
+            data-prev
+            aria-label="{{ 'general.slider.previous_slide' | t }}"
+            aria-controls="FPC-{{ section.id }}"
+            disabled
+          >
+            {{- 'icon-caret.svg' | inline_asset_content -}}
+          </button>
+          <button
+            type="button"
+            class="fpc__arrow fpc__arrow--next"
+            data-next
+            aria-label="{{ 'general.slider.next_slide' | t }}"
+            aria-controls="FPC-{{ section.id }}"
+          >
+            {{- 'icon-caret.svg' | inline_asset_content -}}
+          </button>
+        </div>
+      {%- endif -%}
+    </featured-product-carousel>
+
+    {%- if section.settings.cta_label != blank and section.settings.cta_link != blank -%}
+      <div class="fpc__cta">
+        <a
+          href="{{ section.settings.cta_link }}"
+          class="button button--secondary"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          {{- section.settings.cta_label | escape -}}
+        </a>
+      </div>
+    {%- endif -%}
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Featured product carousel",
+  "tag": "section",
+  "class": "section",
+  "disabled_on": {
+    "groups": ["header", "footer"]
+  },
+  "settings": [
+    {
+      "type": "inline_richtext",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Featured products"
+    },
+    {
+      "type": "select",
+      "id": "heading_size",
+      "label": "Heading size",
+      "options": [
+        { "value": "h3", "label": "Small" },
+        { "value": "h2", "label": "Medium" },
+        { "value": "h1", "label": "Large" }
+      ],
+      "default": "h3"
+    },
+    {
+      "type": "select",
+      "id": "source",
+      "label": "Product source",
+      "options": [
+        { "value": "collection", "label": "Collection" },
+        { "value": "manual", "label": "Manually selected products" }
+      ],
+      "default": "collection"
+    },
+    {
+      "type": "collection",
+      "id": "collection",
+      "label": "Collection"
+    },
+    {
+      "type": "product_list",
+      "id": "products",
+      "label": "Products",
+      "limit": 25
+    },
+    {
+      "type": "range",
+      "id": "max_products",
+      "min": 2,
+      "max": 25,
+      "step": 1,
+      "default": 8,
+      "label": "Maximum products"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_arrows",
+      "label": "Show arrows",
+      "default": true
+    },
+    {
+      "type": "select",
+      "id": "image_ratio",
+      "label": "Image ratio",
+      "options": [
+        { "value": "adapt", "label": "Adapt to image" },
+        { "value": "portrait", "label": "Portrait" },
+        { "value": "square", "label": "Square" }
+      ],
+      "default": "portrait"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_vendor",
+      "label": "Show vendor",
+      "default": false
+    },
+    {
+      "type": "text",
+      "id": "cta_label",
+      "label": "Button label"
+    },
+    {
+      "type": "url",
+      "id": "cta_link",
+      "label": "Button link"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "scheme-1"
+    },
+    {
+      "type": "header",
+      "content": "Section padding"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "Top padding",
+      "default": 36
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "Bottom padding",
+      "default": 36
+    }
+  ],
+  "presets": [
+    {
+      "name": "Featured product carousel"
+    }
+  ]
+}
+{% endschema %}
