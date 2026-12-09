@@ -1,0 +1,227 @@
+{%- style -%}
+  .section-{{ section.id }}-padding {
+    padding-top: {{ section.settings.padding_top | times: 0.75 | round: 0 }}px;
+    padding-bottom: {{ section.settings.padding_bottom | times: 0.75 | round: 0 }}px;
+  }
+  @media screen and (min-width: 750px) {
+    .section-{{ section.id }}-padding {
+      padding-top: {{ section.settings.padding_top }}px;
+      padding-bottom: {{ section.settings.padding_bottom }}px;
+    }
+  }
+{%- endstyle -%}
+
+{%- liquid
+  assign today = 'now' | date: '%Y-%m-%d'
+  assign keys = ''
+  for block in section.blocks
+    assign d = block.settings.date | strip
+    if d.size >= 10 and d >= today
+      assign keys = keys | append: d | append: '|' | append: block.id | append: ','
+    endif
+  endfor
+  assign sorted_keys = keys | split: ',' | sort
+  assign view_all_url = section.settings.view_all_url
+  if view_all_url == blank
+    assign view_all_url = '/pages/tours'
+  endif
+-%}
+
+<div class="tours color-{{ section.settings.color_scheme }} gradient">
+  <div class="page-width isolate section-{{ section.id }}-padding">
+    <div class="tours__header">
+      {%- if section.settings.heading != blank -%}
+        <h2 class="tours__title {{ section.settings.heading_size }}">{{ section.settings.heading }}</h2>
+      {%- endif -%}
+      {%- if section.settings.show_view_all and section.settings.view_all_label != blank -%}
+        <a href="{{ view_all_url }}" class="link underlined-link tours__view-all">
+          {{- section.settings.view_all_label | escape -}}
+        </a>
+      {%- endif -%}
+    </div>
+
+    {%- if sorted_keys.size > 0 -%}
+      <ul class="tours__list" role="list">
+        {%- for key in sorted_keys limit: section.settings.max_dates -%}
+          {%- assign block_id = key | split: '|' | last -%}
+          {%- for block in section.blocks -%}
+            {%- if block.id == block_id -%}
+              {%- assign date_value = block.settings.date | strip -%}
+              <li class="tours__row" {{ block.shopify_attributes }}>
+                <div class="tours__date">
+                  <time datetime="{{ date_value | slice: 0, 10 }}">
+                    <span class="tours__day">{{ date_value | date: '%a' | upcase }}</span>
+                    <span class="tours__day-month">{{ date_value | date: '%d %b' | upcase }}</span>
+                  </time>
+                </div>
+                <div class="tours__place">
+                  <p class="tours__city">{{ block.settings.city | escape }}</p>
+                  {%- if block.settings.venue != blank -%}
+                    <p class="tours__venue">{{ block.settings.venue | escape }}</p>
+                  {%- endif -%}
+                </div>
+                <div class="tours__action">
+                  {%- if block.settings.sold_out -%}
+                    <span class="tours__sold-out">{{ block.settings.sold_out_label | escape }}</span>
+                  {%- elsif block.settings.ticket_url != blank -%}
+                    <a href="{{ block.settings.ticket_url }}" class="button button--secondary tours__ticket">
+                      {{- block.settings.ticket_label | escape -}}
+                      <span class="visually-hidden">: {{ block.settings.city | escape }}, {{ date_value | date: '%d %b' }}</span>
+                    </a>
+                  {%- endif -%}
+                </div>
+              </li>
+              {%- break -%}
+            {%- endif -%}
+          {%- endfor -%}
+        {%- endfor -%}
+      </ul>
+    {%- else -%}
+      <p class="tours__empty">{{ section.settings.empty_text | escape }}</p>
+    {%- endif -%}
+  </div>
+</div>
+
+{% stylesheet %}
+  .tours__header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1.6rem;
+    flex-wrap: wrap;
+    margin-bottom: 2.4rem;
+  }
+  .tours__title {
+    margin: 0;
+  }
+  .tours__list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .tours__row {
+    display: grid;
+    grid-template-columns: 9.6rem 1fr auto;
+    align-items: center;
+    gap: 2.4rem;
+    padding: 2.4rem 0;
+    border-bottom: 0.1rem solid rgba(var(--color-foreground), 0.2);
+  }
+  .tours__day,
+  .tours__day-month {
+    display: block;
+  }
+  .tours__day {
+    font-size: 1.2rem;
+    letter-spacing: 0.02rem;
+    color: rgba(var(--color-foreground), 0.75);
+  }
+  .tours__day-month {
+    font-size: 1.4rem;
+    font-weight: 600;
+  }
+  .tours__city,
+  .tours__venue {
+    margin: 0;
+  }
+  .tours__city {
+    font-size: 2rem;
+    font-weight: 600;
+    line-height: 1.4;
+  }
+  .tours__venue {
+    font-size: 1.4rem;
+    color: rgba(var(--color-foreground), 0.75);
+  }
+  .tours__sold-out {
+    display: inline-block;
+    padding: 0.8rem 1.6rem;
+    font-size: 1.5rem;
+    background: rgba(var(--color-foreground), 0.08);
+    color: rgba(var(--color-foreground), 0.75);
+  }
+  .tours__empty {
+    margin: 0;
+    padding: 2.4rem 0;
+    color: rgba(var(--color-foreground), 0.75);
+  }
+  @media screen and (max-width: 749px) {
+    .tours__row {
+      grid-template-columns: 1fr auto;
+      gap: 0.8rem 1.6rem;
+    }
+    .tours__date {
+      grid-column: 1 / -1;
+    }
+    .tours__date time {
+      display: flex;
+      gap: 0.8rem;
+    }
+    .tours__city {
+      font-size: 1.8rem;
+      overflow-wrap: anywhere;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Tours",
+  "tag": "section",
+  "class": "section",
+  "max_blocks": 50,
+  "disabled_on": { "groups": ["header", "footer"] },
+  "settings": [
+    { "type": "inline_richtext", "id": "heading", "label": "Heading", "default": "Tour dates" },
+    {
+      "type": "select",
+      "id": "heading_size",
+      "label": "Heading size",
+      "options": [
+        { "value": "h2", "label": "Medium" },
+        { "value": "h1", "label": "Large" }
+      ],
+      "default": "h2"
+    },
+    {
+      "type": "range",
+      "id": "max_dates",
+      "min": 1,
+      "max": 5,
+      "step": 1,
+      "default": 5,
+      "label": "Maximum dates to show",
+      "info": "Only upcoming dates are shown, soonest first."
+    },
+    { "type": "checkbox", "id": "show_view_all", "label": "Show 'View all' link", "default": true },
+    { "type": "text", "id": "view_all_label", "label": "'View all' label", "default": "View all" },
+    {
+      "type": "url",
+      "id": "view_all_url",
+      "label": "'View all' link",
+      "info": "Tours landing page. Falls back to /pages/tours when empty."
+    },
+    { "type": "text", "id": "empty_text", "label": "Empty state text", "default": "No upcoming tour dates." },
+    { "type": "color_scheme", "id": "color_scheme", "label": "Color scheme", "default": "scheme-1" },
+    { "type": "header", "content": "Section padding" },
+    { "type": "range", "id": "padding_top", "min": 0, "max": 100, "step": 4, "unit": "px", "label": "Top padding", "default": 36 },
+    { "type": "range", "id": "padding_bottom", "min": 0, "max": 100, "step": 4, "unit": "px", "label": "Bottom padding", "default": 36 }
+  ],
+  "blocks": [
+    {
+      "type": "tour_date",
+      "name": "Tour date",
+      "settings": [
+        { "type": "text", "id": "date", "label": "Date (YYYY-MM-DD)", "info": "Past dates are hidden automatically." },
+        { "type": "text", "id": "city", "label": "City" },
+        { "type": "text", "id": "venue", "label": "Venue" },
+        { "type": "url", "id": "ticket_url", "label": "Ticket link" },
+        { "type": "text", "id": "ticket_label", "label": "Ticket label", "default": "Tickets" },
+        { "type": "checkbox", "id": "sold_out", "label": "Sold out", "default": false },
+        { "type": "text", "id": "sold_out_label", "label": "Sold out label", "default": "Sold out" }
+      ]
+    }
+  ],
+  "presets": [{ "name": "Tours" }]
+}
+{% endschema %}
