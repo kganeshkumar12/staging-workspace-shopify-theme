@@ -67,10 +67,67 @@
         "padding_top": 44,
         "padding_bottom": 36
       }
+    },
+    "faq": {
+      "type": "faq",
+      "blocks": {
+        "faq_size": {
+          "type": "faq_item",
+          "settings": {
+            "question": "How do I find my size?",
+            "answer": "<p>Every product page has a size guide. Between sizes? Go one up for a relaxed fit.</p>"
+          }
+        },
+        "faq_returns": {
+          "type": "faq_item",
+          "settings": {
+            "question": "What is your returns policy?",
+            "answer": "<p>Not quite right? Return unworn items in their original packaging within 30 days for a refund or exchange.</p>"
+          }
+        },
+        "faq_delivery": {
+          "type": "faq_item",
+          "settings": {
+            "question": "How long does delivery take?",
+            "answer": "<p>Orders are dispatched within 1–2 business days. Standard delivery takes 3–5 business days.</p>"
+          }
+        },
+        "faq_international": {
+          "type": "faq_item",
+          "settings": {
+            "question": "Do you ship internationally?",
+            "answer": "<p>Yes, we ship to most countries. Delivery times and costs are shown at checkout.</p>"
+          }
+        },
+        "faq_linen": {
+          "type": "faq_item",
+          "settings": {
+            "question": "How do I care for linen?",
+            "answer": "<p>Machine wash cold on a gentle cycle and tumble dry low or line dry. Linen softens with every wash.</p>"
+          }
+        }
+      },
+      "block_order": [
+        "faq_size",
+        "faq_returns",
+        "faq_delivery",
+        "faq_international",
+        "faq_linen"
+      ],
+      "settings": {
+        "heading": "Questions, answered",
+        "heading_size": "h2",
+        "heading_alignment": "center",
+        "open_first": true,
+        "color_scheme": "scheme-1",
+        "padding_top": 36,
+        "padding_bottom": 36
+      }
     }
   },
   "order": [
     "image_banner",
-    "featured_collection"
+    "featured_collection",
+    "faq"
   ]
 }
