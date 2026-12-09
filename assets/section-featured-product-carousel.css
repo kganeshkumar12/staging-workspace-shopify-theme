@@ -1,0 +1,117 @@
+.fpc {
+  --fpc-gap: 1.2rem;
+}
+
+.fpc__header {
+  text-align: center;
+  margin-bottom: 2.4rem;
+}
+
+.fpc__title {
+  margin: 0;
+}
+
+.fpc__viewport {
+  position: relative;
+}
+
+.fpc__track {
+  display: flex;
+  gap: var(--fpc-gap);
+  margin: 0;
+  padding: 0 0 0.4rem;
+  list-style: none;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+.fpc__track::-webkit-scrollbar {
+  display: none;
+}
+
+.fpc__item {
+  flex: 0 0 85%;
+  min-width: 0;
+  scroll-snap-align: start;
+}
+
+.fpc__controls {
+  display: flex;
+  justify-content: center;
+  gap: 1.2rem;
+  margin-top: 2rem;
+}
+
+featured-product-carousel[data-static] .fpc__controls {
+  display: none;
+}
+
+.fpc__arrow {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 4.4rem;
+  height: 4.4rem;
+  padding: 0;
+  border: 0.1rem solid currentColor;
+  border-radius: 50%;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.fpc__arrow:focus-visible {
+  outline: 0.2rem solid currentColor;
+  outline-offset: 0.3rem;
+}
+
+.fpc__arrow:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+
+.fpc__arrow svg {
+  width: 1.2rem;
+  height: 1.2rem;
+}
+
+.fpc__arrow--prev svg {
+  transform: rotate(90deg);
+}
+
+.fpc__arrow--next svg {
+  transform: rotate(-90deg);
+}
+
+.fpc__cta {
+  text-align: center;
+  margin-top: 2.4rem;
+}
+
+@media screen and (min-width: 750px) {
+  .fpc {
+    --fpc-gap: 2rem;
+  }
+
+  .fpc__item {
+    flex-basis: calc((100% - 2 * var(--fpc-gap)) / 3);
+  }
+}
+
+@media screen and (min-width: 1024px) {
+  .fpc {
+    --fpc-gap: 3.2rem;
+  }
+
+  .fpc__item {
+    flex-basis: calc((100% - 3 * var(--fpc-gap)) / 4);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .fpc__track {
+    scroll-behavior: smooth;
+  }
+}

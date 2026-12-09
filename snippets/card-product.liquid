@@ -8,6 +8,7 @@
   @param {boolean} [show_vendor] - Whether to show the product vendor. Defaults to `false`.
   @param {boolean} [show_rating] - Whether to show the product rating. Defaults to `false`.
   @param {boolean} [extend_height] - Whether the card fills its available container space. Defaults to `false`.
+  @param {boolean} [link_new_tab] - Whether card links open in a new tab with `rel="noopener noreferrer"`. Defaults to `false`.
   @param {boolean} [lazy_load] - Whether to lazy-load product images. Defaults to `true`.
   @param {boolean} [skip_styles] - Whether to omit the component styles. Defaults to `false`.
   @param {string} [quick_add] - The quick-add behavior. Allowed values are `none`, `standard`, and `bulk`. Defaults to `none`.
@@ -121,6 +122,9 @@
                 <a
                   href="{{ card_product.url }}"
                   id="StandardCardNoMediaLink-{{ section_id }}-{{ card_product.id }}"
+                  {% if link_new_tab %}
+                    target="_blank" rel="noopener noreferrer"
+                  {% endif %}
                   class="full-unstyled-link"
                   aria-labelledby="StandardCardNoMediaLink-{{ section_id }}-{{ card_product.id }}{% if card_product.available == false or card_product.compare_at_price > card_product.price %} NoMediaStandardBadge-{{ section_id }}-{{ card_product.id }}{% endif %}"
                 >
@@ -158,6 +162,9 @@
               <a
                 href="{{ card_product.url }}"
                 id="CardLink-{{ section_id }}-{{ card_product.id }}"
+                {% if link_new_tab %}
+                  target="_blank" rel="noopener noreferrer"
+                {% endif %}
                 class="full-unstyled-link"
                 aria-labelledby="CardLink-{{ section_id }}-{{ card_product.id }}{% if card_product.available == false or card_product.compare_at_price > card_product.price %} Badge-{{ section_id }}-{{ card_product.id }}{% endif %}"
               >
