@@ -1,0 +1,137 @@
+.tours__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.6rem;
+  margin-bottom: 2rem;
+}
+
+.tours__heading {
+  margin: 0;
+  min-width: 0;
+  word-break: break-word;
+}
+
+.tours__view-all {
+  display: inline-flex;
+  align-items: center;
+  min-height: 4.4rem;
+  min-width: 4.4rem;
+  padding: 0 0.4rem;
+  background: none;
+  border: 0;
+  color: rgb(var(--color-foreground));
+  font: inherit;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.tours__view-all span {
+  border-bottom: 0.1rem solid currentColor;
+}
+
+.tours__view-all:focus-visible,
+.tours__link:focus-visible,
+.tours__item:focus-visible {
+  outline: 0.2rem solid rgb(var(--color-foreground));
+  outline-offset: 0.3rem;
+}
+
+.tours__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.tours__item {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.8rem 1.6rem;
+  align-items: center;
+  padding: 1.6rem 0;
+  border-bottom: 0.1rem solid rgba(var(--color-foreground), 0.2);
+}
+
+.tours__item[hidden] {
+  display: none;
+}
+
+.tours__date {
+  min-width: 6rem;
+}
+
+.tours__date time {
+  display: flex;
+  flex-direction: column;
+}
+
+.tours__day {
+  font-size: 1.2rem;
+  text-transform: uppercase;
+  color: rgba(var(--color-foreground), 0.75);
+}
+
+.tours__daymonth {
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.tours__place {
+  min-width: 0;
+  word-break: break-word;
+}
+
+.tours__city {
+  margin: 0;
+  font-size: 1.8rem;
+  font-weight: 600;
+}
+
+.tours__venue {
+  margin: 0.2rem 0 0;
+  font-size: 1.4rem;
+  color: rgba(var(--color-foreground), 0.75);
+}
+
+.tours__action {
+  grid-column: 1 / -1;
+}
+
+.tours__link {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 4.4rem;
+  min-width: 4.4rem;
+  padding: 0 2rem;
+  border: 0.1rem solid rgb(var(--color-foreground));
+  color: rgb(var(--color-foreground));
+  text-decoration: none;
+  font-weight: 500;
+}
+
+.tours__link--disabled {
+  border-color: transparent;
+  background: rgba(var(--color-foreground), 0.1);
+  color: rgba(var(--color-foreground), 0.75);
+}
+
+.tours__empty {
+  margin: 0;
+}
+
+@media screen and (min-width: 750px) {
+  .tours__item {
+    grid-template-columns: 12rem 1fr auto;
+    gap: 2.4rem;
+  }
+
+  .tours__action {
+    grid-column: auto;
+  }
+
+  .tours__link {
+    display: inline-flex;
+    min-width: 8rem;
+  }
+}

@@ -1,0 +1,318 @@
+{{ 'section-tours.css' | asset_url | stylesheet_tag }}
+
+{%- style -%}
+  .section-{{ section.id }}-padding {
+    padding-top: {{ section.settings.padding_top | times: 0.75 | round: 0 }}px;
+    padding-bottom: {{ section.settings.padding_bottom | times: 0.75 | round: 0 }}px;
+  }
+
+  @media screen and (min-width: 750px) {
+    .section-{{ section.id }}-padding {
+      padding-top: {{ section.settings.padding_top }}px;
+      padding-bottom: {{ section.settings.padding_bottom }}px;
+    }
+  }
+{%- endstyle -%}
+
+{%- liquid
+  assign today_ts = 'now' | date: '%Y-%m-%d' | date: '%s' | plus: 0
+  assign max_items = section.settings.max_items | default: 5
+  assign upcoming_count = 0
+  for block in section.blocks
+    assign is_upcoming = true
+    if block.settings.date != blank
+      assign block_ts = block.settings.date | date: '%s' | plus: 0
+      if block_ts < today_ts
+        assign is_upcoming = false
+      endif
+    endif
+    if is_upcoming
+      assign upcoming_count = upcoming_count | plus: 1
+    endif
+  endfor
+  assign show_view_all = false
+  if section.settings.show_view_all and upcoming_count > max_items
+    assign show_view_all = true
+  endif
+  assign view_all_url = section.settings.view_all_url
+  assign view_all_external = false
+  if view_all_url contains '://'
+    unless view_all_url contains request.host
+      assign view_all_external = true
+    endunless
+  endif
+-%}
+
+{%- if upcoming_count == 0 and section.settings.hide_when_empty and request.design_mode == false -%}
+  {%- comment -%} Section hidden: no upcoming tours. {%- endcomment -%}
+{%- else -%}
+  <div class="color-{{ section.settings.color_scheme }} gradient">
+    <div class="section-{{ section.id }}-padding isolate">
+      <div class="tours page-width">
+        {%- if section.settings.heading != blank or show_view_all -%}
+          <div class="tours__header">
+            {%- if section.settings.heading != blank -%}
+              <h2 class="tours__heading {{ section.settings.heading_size }}">{{ section.settings.heading | escape }}</h2>
+            {%- endif -%}
+            {%- if show_view_all and view_all_url != blank -%}
+              <a
+                class="tours__view-all"
+                href="{{ view_all_url }}"
+                {% if view_all_external %}
+                  target="_blank" rel="noopener noreferrer"
+                {% endif %}
+              >
+                <span>{{ section.settings.view_all_label | escape }}</span>
+              </a>
+            {%- elsif show_view_all -%}
+              <button
+                type="button"
+                class="tours__view-all"
+                data-tours-toggle
+                aria-expanded="false"
+                aria-controls="Tours-{{ section.id }}"
+              >
+                <span>{{ section.settings.view_all_label | escape }}</span>
+              </button>
+            {%- endif -%}
+          </div>
+        {%- endif -%}
+
+        {%- if upcoming_count == 0 -%}
+          {%- if section.settings.empty_message != blank -%}
+            <p class="tours__empty">{{ section.settings.empty_message | escape }}</p>
+          {%- endif -%}
+        {%- else -%}
+          <ul class="tours__list" id="Tours-{{ section.id }}" role="list">
+            {%- assign shown = 0 -%}
+            {%- for block in section.blocks -%}
+              {%- liquid
+                assign is_upcoming = true
+                if block.settings.date != blank
+                  assign block_ts = block.settings.date | date: '%s' | plus: 0
+                  if block_ts < today_ts
+                    assign is_upcoming = false
+                  endif
+                endif
+              -%}
+              {%- if is_upcoming -%}
+                {%- assign shown = shown | plus: 1 -%}
+                <li
+                  class="tours__item"
+                  {% if shown > max_items %}
+                    hidden data-tours-extra
+                  {% endif %}
+                  {{ block.shopify_attributes }}
+                >
+                  <div class="tours__date">
+                    {%- if block.settings.date != blank -%}
+                      <time datetime="{{ block.settings.date | date: '%Y-%m-%d' }}">
+                        <span class="tours__day">{{ block.settings.date | date: '%a' }}</span>
+                        <span class="tours__daymonth">{{ block.settings.date | date: '%d %b' }}</span>
+                      </time>
+                    {%- endif -%}
+                  </div>
+                  <div class="tours__place">
+                    <p class="tours__city">{{ block.settings.city | escape }}</p>
+                    <p class="tours__venue">{{ block.settings.venue | escape }}</p>
+                  </div>
+                  {%- liquid
+                    assign label = block.settings.label
+                    if block.settings.sold_out
+                      assign label = block.settings.sold_out_label | default: 'Sold out'
+                    elsif label == blank
+                      assign label = 'Tickets'
+                    endif
+                  -%}
+                  <div class="tours__action">
+                    {%- if block.settings.link_url != blank and block.settings.sold_out == false -%}
+                      <a
+                        class="tours__link"
+                        href="{{ block.settings.link_url }}"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label="{{ label | escape }}: {{ block.settings.city | escape }}{% if block.settings.venue != blank %}, {{ block.settings.venue | escape }}{% endif %} ({{ 'accessibility.link_messages.new_window' | t }})"
+                      >
+                        {{- label | escape -}}
+                      </a>
+                    {%- else -%}
+                      <span class="tours__link tours__link--disabled">{{ label | escape }}</span>
+                    {%- endif -%}
+                  </div>
+                </li>
+              {%- endif -%}
+            {%- endfor -%}
+          </ul>
+        {%- endif -%}
+      </div>
+    </div>
+  </div>
+  {%- if show_view_all and view_all_url == blank -%}
+    <script src="{{ 'section-tours.js' | asset_url }}" defer="defer"></script>
+  {%- endif -%}
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Tours",
+  "tag": "section",
+  "class": "section",
+  "disabled_on": {
+    "groups": ["header", "footer"]
+  },
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Tour dates"
+    },
+    {
+      "type": "select",
+      "id": "heading_size",
+      "label": "Heading size",
+      "options": [
+        { "value": "h2", "label": "Medium" },
+        { "value": "h1", "label": "Large" },
+        { "value": "h0", "label": "Extra large" }
+      ],
+      "default": "h2"
+    },
+    {
+      "type": "range",
+      "id": "max_items",
+      "min": 1,
+      "max": 20,
+      "step": 1,
+      "label": "Number of tours to show",
+      "default": 5
+    },
+    {
+      "type": "header",
+      "content": "View all"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_view_all",
+      "label": "Show 'View all' when more tours exist",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "view_all_label",
+      "label": "'View all' label",
+      "default": "View all"
+    },
+    {
+      "type": "url",
+      "id": "view_all_url",
+      "label": "'View all' link",
+      "info": "Leave empty to reveal the remaining tours in place."
+    },
+    {
+      "type": "header",
+      "content": "Empty state"
+    },
+    {
+      "type": "text",
+      "id": "empty_message",
+      "label": "Message when no upcoming tours",
+      "default": "No upcoming tour dates. Check back soon."
+    },
+    {
+      "type": "checkbox",
+      "id": "hide_when_empty",
+      "label": "Hide section when no upcoming tours",
+      "info": "Always visible in the theme editor.",
+      "default": false
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "scheme-1"
+    },
+    {
+      "type": "header",
+      "content": "Section padding"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "Padding top",
+      "default": 36
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "Padding bottom",
+      "default": 36
+    }
+  ],
+  "blocks": [
+    {
+      "type": "tour",
+      "name": "Tour date",
+      "settings": [
+        {
+          "type": "text",
+          "id": "date",
+          "label": "Date",
+          "info": "Format YYYY-MM-DD. Past dates are hidden."
+        },
+        {
+          "type": "text",
+          "id": "venue",
+          "label": "Venue"
+        },
+        {
+          "type": "text",
+          "id": "city",
+          "label": "City"
+        },
+        {
+          "type": "url",
+          "id": "link_url",
+          "label": "Link"
+        },
+        {
+          "type": "text",
+          "id": "label",
+          "label": "Label",
+          "default": "Tickets"
+        },
+        {
+          "type": "checkbox",
+          "id": "sold_out",
+          "label": "Sold out",
+          "default": false
+        },
+        {
+          "type": "text",
+          "id": "sold_out_label",
+          "label": "Sold out label",
+          "default": "Sold out"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Tours",
+      "blocks": [
+        { "type": "tour" },
+        { "type": "tour" },
+        { "type": "tour" }
+      ]
+    }
+  ]
+}
+{% endschema %}
